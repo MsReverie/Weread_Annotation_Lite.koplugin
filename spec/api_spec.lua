@@ -120,10 +120,21 @@ assert_eq(API.is_login_expired(nil), false, "nil → false")
 -- ── is_skill_upgrade_required ────────────────────────────────────────────────
 
 assert_eq(API.is_skill_upgrade_required("upgrade_required 需要升级"), true, "upgrade_required string")
-assert_eq(API.is_skill_upgrade_required('{"upgrade_info":{}}'), true, "upgrade_info in JSON string")
+assert_eq(API.is_skill_upgrade_required('{"upgrade_required":{}}'), true, "upgrade_required in JSON string")
+assert_eq(API.is_skill_upgrade_required('{"upgrade_info":{}}'), false, "upgrade_info is non-blocking")
 assert_eq(API.is_skill_upgrade_required("ok"), false, "normal response → false")
 assert_eq(API.is_skill_upgrade_required(nil), false, "nil → false")
 
+-- ── decode_http_json upgrade signals ────────────────────────────────────────
+
+local ok, data = pcall(API.decode_http_json, api,
+    '{"upgrade_info":{"message":"new version"},"chapters":[]}', {})
+assert_eq(ok, true, "upgrade_info should not abort decoding")
+assert_eq(type(data), "table", "business data returned alongside upgrade_info")
+
+ok = pcall(API.decode_http_json, api,
+    '{"upgrade_required":{"message":"need upgrade"}}', {})
+assert_eq(ok, false, "upgrade_required should abort decoding")
 -- ── parseReviewItems ─────────────────────────────────────────────────────────
 
 local api = API:new({ get = function() return "" end })
