@@ -294,11 +294,17 @@ function Client:decode_http_json(text, context)
 
     if type(data) == "table" then
         if type(data.upgrade_info) == "table" then
-            log_response("API requested a skill upgrade:", context, text)
-            local info = data.upgrade_info
-            local msg = tostring(info.message or info.msg or "Weread Skill needs an update")
-            error("upgrade_required " .. msg, 0)
+            log_response("API suggested a skill upgrade (non-blocking):", context, text)
         end
+
+        if data.upgrade_required ~= nil and data.upgrade_required ~= false then
+            log_response("API requires a skill upgrade:", context, text)
+            local info = type(data.upgrade_required) == "table" and data.upgrade_required or data
+            local msg = tostring(info.message or info.msg or "Weread Skill needs an update")
+            local url = tostring(info.upgrade_url or "")
+            error("upgrade_required " .. msg .. (url ~= "" and (" (" .. url .. ")") or ""), 0)
+        end
+
         local err_code = data.errCode or data.errcode
         if err_code ~= nil and tonumber(err_code) ~= 0 then
             log_response("API response reported an error:", context, text)
@@ -306,7 +312,8 @@ function Client:decode_http_json(text, context)
             error(tostring(err_code) .. " " .. msg, 0)
         end
     end
-    return data
+
+    return data   
 end
 
 function Client:request(opts)
@@ -494,7 +501,6 @@ end
 function Client.is_skill_upgrade_required(err)
     local text = tostring(err or "")
     return text:find("upgrade_required", 1, true) ~= nil
-        or text:find("upgrade_info", 1, true) ~= nil
 end
 
 function Client.items_for_chapter(items, chapter_uid)

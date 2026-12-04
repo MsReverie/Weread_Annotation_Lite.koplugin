@@ -9,7 +9,7 @@ package.loaded.socketutil = {
 package.loaded["socket.http"] = { request = function() end }
 package.loaded["lib.protocol"] = {
     USER_AGENT = "",
-    SKILL_VERSION = "1.0.5",
+    SKILL_VERSION = "1.0.6",
     SEARCH_SCOPE_EBOOK = 10,
 }
 package.loaded["lib.logger"] = {
@@ -120,14 +120,13 @@ assert_eq(API.is_login_expired(nil), false, "nil → false")
 -- ── is_skill_upgrade_required ────────────────────────────────────────────────
 
 assert_eq(API.is_skill_upgrade_required("upgrade_required 需要升级"), true, "upgrade_required string")
-assert_eq(API.is_skill_upgrade_required('{"upgrade_info":{}}'), true, "upgrade_info in JSON string")
+assert_eq(API.is_skill_upgrade_required('{"upgrade_required":{}}'), true, "upgrade_required in JSON string")
+assert_eq(API.is_skill_upgrade_required('{"upgrade_info":{}}'), false, "upgrade_info is non-blocking")
 assert_eq(API.is_skill_upgrade_required("ok"), false, "normal response → false")
 assert_eq(API.is_skill_upgrade_required(nil), false, "nil → false")
-
 -- ── parseReviewItems ─────────────────────────────────────────────────────────
 
 local api = API:new({ get = function() return "" end })
-
 -- Standard pageReviews format
 local parsed = api:parseReviewItems({
     pageReviews = {
