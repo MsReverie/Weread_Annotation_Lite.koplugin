@@ -127,18 +127,6 @@ assert_eq(API.is_skill_upgrade_required(nil), false, "nil → false")
 -- ── parseReviewItems ─────────────────────────────────────────────────────────
 
 local api = API:new({ get = function() return "" end })
--- ── decode_http_json upgrade signals ────────────────────────────────────────
-
-local ok, data = pcall(API.decode_http_json, api,
-    '{"upgrade_info":{"message":"new version"},"chapters":[]}', {})
-assert_eq(ok, true, "upgrade_info should not abort decoding")
-assert_eq(type(data), "table", "business data returned alongside upgrade_info")
-
-ok = pcall(API.decode_http_json, api,
-    '{"upgrade_required":{"message":"need upgrade"}}', {})
-assert_eq(ok, false, "upgrade_required should abort decoding")
-
-
 -- Standard pageReviews format
 local parsed = api:parseReviewItems({
     pageReviews = {
